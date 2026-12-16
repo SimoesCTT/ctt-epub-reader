@@ -14,6 +14,8 @@ decent EPUB reader should not be hard.
 - Remembers your chapter and scroll position per book
 - Bookmarks, search within the current chapter
 - Font size, line spacing, serif/sans, light / sepia / dark themes
+- Pinch and double-tap zoom (kept across chapters), even in books whose
+  markup tries to forbid scaling
 - Superscript verse numbers rendered in gold — Bible-style books read as intended
 - Bundled sample book, works the moment you install it
 - **No INTERNET permission.** No account, no ads, no tracking. Remote

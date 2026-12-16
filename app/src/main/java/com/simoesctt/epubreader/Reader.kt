@@ -35,6 +35,14 @@ private fun readerCss(store: Store): String {
     val family = if (store.serif) "Georgia, 'Times New Roman', serif" else "Roboto, Helvetica, Arial, sans-serif"
     return """
     (function(){
+      // Many EPUBs ship a viewport that forbids scaling
+      // (user-scalable=no / maximum-scale=1), which kills pinch zoom.
+      // Force a zoomable viewport; only touch it when it differs so
+      // re-injecting reader CSS never resets the reader's zoom.
+      var m=document.querySelector('meta[name="viewport"]');
+      if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}
+      var vc='width=device-width, initial-scale=1, minimum-scale=0.5, maximum-scale=5, user-scalable=yes';
+      if(m.getAttribute('content')!==vc){m.setAttribute('content',vc);}
       var s=document.getElementById('ctt-style');
       if(!s){s=document.createElement('style');s.id='ctt-style';document.head.appendChild(s);}
       s.textContent = 'html,body{background:${t.bg} !important;color:${t.fg} !important;}'
@@ -67,6 +75,9 @@ fun ReaderScreen(store: Store, lb: LibraryBook, onBack: () -> Unit) {
     var searchQuery by remember { mutableStateOf("") }
     var searchInfo by remember { mutableStateOf("") }
     var webView by remember { mutableStateOf<WebView?>(null) }
+    // Last pinch/double-tap zoom, re-applied on each new chapter so the
+    // reader does not have to zoom in again at every chapter break.
+    var savedScale by remember { mutableFloatStateOf(0f) }
     var bookmarks by remember { mutableStateOf(store.bookmarks(lb.id)) }
     // Settings state so changes recompose and re-inject CSS.
     var fontSize by remember { mutableIntStateOf(store.fontSize) }
@@ -194,7 +205,13 @@ fun ReaderScreen(store: Store, lb: LibraryBook, onBack: () -> Unit) {
                     settings.allowContentAccess = false
                     settings.loadWithOverviewMode = true
                     settings.useWideViewPort = true
-                    settings.builtInZoomControls = false
+                    // Pinch + double-tap zoom. builtInZoomControls must be
+                    // true for the gestures to work at all; the on-screen
+                    // +/- buttons stay hidden.
+                    settings.setSupportZoom(true)
+                    settings.builtInZoomControls = true
+                    settings.displayZoomControls = false
+                    settings.textZoom = 100
                     setBackgroundColor(android.graphics.Color.parseColor(store.theme.bg))
                     webViewClient = object : WebViewClient() {
                         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
@@ -225,8 +242,21 @@ fun ReaderScreen(store: Store, lb: LibraryBook, onBack: () -> Unit) {
                             return true
                         }
 
+                        override fun onScaleChanged(view: WebView, oldScale: Float, newScale: Float) {
+                            super.onScaleChanged(view, oldScale, newScale)
+                            if (newScale > 0f) savedScale = newScale
+                        }
+
                         override fun onPageFinished(view: WebView, url: String?) {
                             view.evaluateJavascript(readerCss(store)) {
+                                // Restore the reader's pinch zoom on the new
+                                // chapter before restoring scroll position.
+                                val target = savedScale
+                                val current = view.scale
+                                if (target > 0f && current > 0f &&
+                                    kotlin.math.abs(target - current) > 0.01f) {
+                                    view.zoomBy(target / current)
+                                }
                                 val frag = pendingFragment
                                 if (frag != null) {
                                     view.evaluateJavascript(
@@ -303,6 +333,9 @@ fun ReaderScreen(store: Store, lb: LibraryBook, onBack: () -> Unit) {
         ModalBottomSheet(onDismissRequest = { showSettings = false }, containerColor = Color(0xFF14181F)) {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
                 Text("Reading settings", color = Gold, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Spacer(Modifier.height(4.dp))
+                Text("Pinch or double-tap the page to zoom in and out.",
+                    color = Paper.copy(alpha = 0.7f), fontSize = 13.sp)
                 Spacer(Modifier.height(12.dp))
                 Text("Font size: $fontSize", color = Paper)
                 Slider(value = fontSize.toFloat(), onValueChange = {
