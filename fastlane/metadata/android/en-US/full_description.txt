@@ -1,0 +1,5 @@
+CTT EPUB Reader opens EPUB 2 and EPUB 3 books straight from the file, chapter by chapter, so even a ten-million-word book opens instantly without unpacking.
+
+Library with covers and reading progress, table of contents, bookmarks, chapter search, font size and line spacing controls, serif or sans, light, sepia and dark themes, and gold superscript verse numbers for Bible-style books.
+
+Fully offline: no INTERNET permission, no account, no ads, no tracking. Book scripts never run and remote content inside a book is blocked. A sample book is bundled so it works the moment you install it.
