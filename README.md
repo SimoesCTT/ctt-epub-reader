@@ -1,5 +1,11 @@
 # CTT EPUB Reader
 
+
+<!-- payhip-funnel -->
+> **▶ Get CTT EPUB Reader ready to use:** [Buy on Payhip — instant download](https://payhip.com/b/8Cu23?utm_source=github&utm_medium=readme&utm_campaign=ctt-epub-reader) · Support: amexsimoes@gmail.com
+> Prefer building from source? This repo has you covered — see the install/build docs below.
+<!-- /payhip-funnel -->
+
 A fast, offline EPUB reader for Android by SimoesCTT. Built because finding a
 decent EPUB reader should not be hard.
 
