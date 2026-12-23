@@ -56,7 +56,7 @@ data class Bookmark(val spineIndex: Int, val scroll: Float, val label: String)
 enum class ReaderTheme(val bg: String, val fg: String, val label: String) {
     LIGHT("#FFFFFF", "#1A1A1A", "Light"),
     SEPIA("#F7F3EA", "#3B2F23", "Sepia"),
-    DARK("#0A0C10", "#E8E4D8", "Dark"),
+    DARK("#0A0C10", "#E8E4D8", "Night"),
 }
 
 class Store(context: Context) {
@@ -101,7 +101,7 @@ class Store(context: Context) {
         get() = prefs.getFloat("line_spacing", 1.55f)
         set(v) = prefs.edit().putFloat("line_spacing", v).apply()
     var theme: ReaderTheme
-        get() = runCatching { ReaderTheme.valueOf(prefs.getString("theme", "SEPIA")!!) }.getOrDefault(ReaderTheme.SEPIA)
+        get() = runCatching { ReaderTheme.valueOf(prefs.getString("theme", "DARK")!!) }.getOrDefault(ReaderTheme.DARK)
         set(v) = prefs.edit().putString("theme", v.name).apply()
     var serif: Boolean
         get() = prefs.getBoolean("serif", true)
