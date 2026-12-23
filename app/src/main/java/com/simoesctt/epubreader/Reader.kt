@@ -49,8 +49,8 @@ private fun readerCss(store: Store): String {
         + 'body{font-family:$family !important;font-size:${store.fontSize}px !important;'
         + 'line-height:${store.lineSpacing} !important;padding:18px 20px 60px 20px !important;'
         + 'margin:0 auto !important;max-width:42em !important;text-align:justify;}'
-        + 'p,li,td,div,span{font-size:inherit !important;line-height:inherit !important;color:inherit !important;}'
-        + 'h1,h2,h3,h4{text-align:center;line-height:1.3;}'
+        + 'p,li,td,th,div,span,section,article,blockquote,pre,code{font-size:inherit !important;line-height:inherit !important;color:${t.fg} !important;background:transparent !important;background-color:transparent !important;}'
+        + 'h1,h2,h3,h4,h5,h6{text-align:center;line-height:1.3;color:${t.fg} !important;background:transparent !important;}'
         + 'a{color:#B8860B !important;text-decoration:none;}'
         + 'sup{color:#B8860B;font-size:0.68em;}'
         + 'img,svg{max-width:100% !important;height:auto !important;}'
@@ -126,6 +126,14 @@ fun ReaderScreen(store: Store, lb: LibraryBook, onBack: () -> Unit) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = {
+                        theme = if (theme == ReaderTheme.DARK) ReaderTheme.SEPIA else ReaderTheme.DARK
+                        store.theme = theme
+                        webView?.setBackgroundColor(android.graphics.Color.parseColor(theme.bg))
+                    }) {
+                        Icon(if (theme == ReaderTheme.DARK) Icons.Default.LightMode else Icons.Default.DarkMode,
+                            if (theme == ReaderTheme.DARK) "Night mode on" else "Night mode", tint = Gold)
+                    }
                     IconButton(onClick = { showSearch = !showSearch }) {
                         Icon(Icons.Default.Search, "Search chapter", tint = Paper)
                     }
