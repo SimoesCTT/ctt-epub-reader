@@ -27,3 +27,19 @@ jobs:
         with:
           name: ctt-epub-reader-apk
           path: app/build/outputs/apk/release/*.apk
+      - name: Sign APK and publish release asset
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KS_B64: ${{ secrets.EPUB_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.EPUB_KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KS_B64" | base64 -d > /tmp/release.keystore
+          ALIAS=$(keytool -list -keystore /tmp/release.keystore -storepass "$KS_PASS" | awk -F, '/PrivateKeyEntry/{print $1; exit}')
+          echo "alias=$ALIAS"
+          BT=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)
+          UNSIGNED=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          ${BT}zipalign -f 4 "$UNSIGNED" /tmp/aligned.apk
+          ${BT}apksigner sign --ks /tmp/release.keystore --ks-pass "pass:$KS_PASS" --ks-key-alias "$ALIAS" --key-pass "pass:$KS_PASS" --out CTT-EPUB-Reader-1.0.1.apk /tmp/aligned.apk
+          ${BT}apksigner verify --print-certs CTT-EPUB-Reader-1.0.1.apk
+          gh release upload v1.0.1 CTT-EPUB-Reader-1.0.1.apk --clobber
